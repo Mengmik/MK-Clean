@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { container } from "./styles";
 
-const words = ["Office Cleaning", "Residential Building Cleaning"];
+const words = ["Office Cleaning", "Residential Building Cleaning", "Boutique Cleaning", "Beauty Salon Cleaning", "Small Café Cleaning"];
 
 const TYPE_MS = 90;
 const DELETE_MS = 50;
@@ -89,7 +89,7 @@ export default function Hero() {
             Professional cleaning for residential buildings &amp; offices.
           </span>
           <br />
-          <span className="inline-block py-[0.2em]">We specialize in</span>{" "}
+          <span className="inline-block py-[0.2em]">We take care of</span>{" "}
           <RotatingWords />
         </p>
         </div>
