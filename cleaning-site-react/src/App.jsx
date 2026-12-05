@@ -2,10 +2,9 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Services from "./components/Services";
-import Stats from "./components/Stats";
-import Portfolio from "./components/Portfolio";
-import Blog from "./components/Services";
 import Reviews from "./components/Reviews";
+import HowItWorks from "./components/HowItWorks";
+import Faq from "./components/Faq";
 import QuoteForm from "./components/QuoteForm";
 import Footer from "./components/Footer";
 
@@ -16,10 +15,9 @@ export default function App() {
       <Hero />
       <About />
       <Services />
-      {/* <Stats /> */}
-      {/* <Portfolio /> */}
-      {/* <Blog /> */}
       <Reviews />
+      <HowItWorks />
+      <Faq />
       <QuoteForm />
       <Footer />
     </>

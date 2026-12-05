@@ -5,8 +5,8 @@ const links = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "services", label: "Services" },
-  { id: "works", label: "Works" },
-  { id: "blog", label: "Blog" },
+  { id: "how-it-works", label: "Process" },
+  { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ];
 
