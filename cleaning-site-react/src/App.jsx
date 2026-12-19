@@ -8,6 +8,7 @@ import Faq from "./components/Faq";
 import QuoteForm from "./components/QuoteForm";
 import Footer from "./components/Footer";
 import AdminDashboard from "./components/AdminDashboard";
+import { LanguageProvider } from "./context/LanguageContext";
 
 export default function App() {
   if (window.location.pathname === "/admin") {
@@ -15,7 +16,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <LanguageProvider>
       <Navbar />
       <Hero />
       <About />
@@ -25,6 +26,6 @@ export default function App() {
       <Faq />
       <QuoteForm />
       <Footer />
-    </>
+    </LanguageProvider>
   );
 }
