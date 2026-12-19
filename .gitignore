@@ -1,4 +1,9 @@
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
 # Logs
 logs
 *.log
@@ -7,11 +12,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
 
 # Editor directories and files
 .vscode/*
@@ -22,20 +22,45 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+cleaning-site-react/.env
+cleaning-site-react/.env.*
+!cleaning-site-react/.env.example
+
 # Python / FastAPI
 .venv/
-backend/.venv/
 venv/
+ENV/
+backend/.venv/
 __pycache__/
 *.py[cod]
-.env
-backend/.env
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local backend data (keep out of repo)
 backend/leads.db
+backend/leads.db-*
 backend/leads_log.csv
+*.db
+*.sqlite
+*.sqlite3
 
 # Node / React
 node_modules/
+cleaning-site-react/node_modules/
 dist/
-
-# macOS
-.DS_Store
+cleaning-site-react/dist/
+dist-ssr/
+*.local
+.vite/
+*.tsbuildinfo

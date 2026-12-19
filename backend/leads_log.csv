@@ -1,7 +1,0 @@
-id,created_at,name,phone,email,property_type,city,in_service_area,message,source
-1,2026-12-12T12:27:09.817139+00:00,Dana Cohen,050-412-8831,dana.vaad@example.com,Building Committee (Va'ad Bayit),Bat Yam,1,"24 apartments, 2 lobbies, needs 3x/week lobby and stairwell cleaning",google_ads_vaad
-2,2026-12-12T12:27:09.842642+00:00,Avi Mizrahi,052-774-1920,avi@office-rishon.example.com,Commercial Office,Rishon LeZion,1,"320 sqm tech office on 4th floor, evening cleaning after 18:30",google_ads_office
-3,2026-12-12T12:27:09.870792+00:00,Noa Levi,054-889-3310,clinic@holon-dental.example.com,Dental Clinic,Holon,1,"4 treatment rooms + reception, strict floor sanitization needed",mk-clean-web
-4,2026-12-12T12:27:09.896277+00:00,Yossi Ben-David,053-610-4475,yossi@boutique-tlv.example.com,Boutique Retail Store,Tel Aviv,1,"140 sqm street-level shop, glass storefront + fitting rooms twice weekly",google_ads_store
-5,2026-12-12T12:27:09.919078+00:00,Tamar Shapira,050-932-1184,tamar.vaad@example.com,Building Committee (Va'ad Bayit),Rehovot,1,"30 apartments, underground parking + elevator polish, walkthrough requested",google_ads_vaad
-6,2026-12-12T12:27:09.944082+00:00,Ron Peretz,052-301-7765,ron@logistics-test.example.com,Logistics & Warehouse Office,Ashdod,0,"Office block next to warehouse, wants weekly service",google_ads_office

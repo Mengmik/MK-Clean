@@ -37,6 +37,33 @@ const DEFAULT_FINANCE = {
   yearlyNetGoalText: "180000",
 };
 
+const EMPTY_PIPELINE_ROW = {
+  name: "",
+  phone: "",
+  email: "",
+  propertyType: "Building Committee (Va'ad Bayit)",
+  city: "Bat Yam",
+  source: "manual-admin",
+  message: "",
+  status: "New",
+  condition: "Call Now — First Outreach",
+  monthly_value: "",
+};
+
+const EMPTY_FINANCE_ROW = {
+  name: "",
+  city: "Bat Yam",
+  propertyType: "Commercial Office",
+  phone: "050-000-0000",
+  source: "manual-admin",
+  initial_expense: "",
+  monthly_expense_min: "",
+  monthly_expense_max: "",
+  deduction: "",
+  expense_reason: "",
+  monthly_value: "",
+};
+
 function formatWhatsAppUrl(phone, name, propertyType, city) {
   const digits = (phone || "").replace(/\D/g, "");
   const intl = digits.startsWith("0") ? `972${digits.slice(1)}` : digits;
@@ -136,7 +163,10 @@ function buildFinanceDraftFromApi(data) {
 export default function AdminDashboard() {
   const apiUrl =
     import.meta.env.VITE_LEAD_API_URL || "http://localhost:8000/api/leads";
-  const financeApiUrl = apiUrl.replace(/\/api\/leads\/?$/, "/api/finance/settings");
+  const financeApiUrl = apiUrl.replace(
+    /\/api\/leads\/?$/,
+    "/api/finance/settings"
+  );
 
   const [adminKey, setAdminKey] = useState(
     () => sessionStorage.getItem("mk_admin_key") || ""
@@ -151,6 +181,12 @@ export default function AdminDashboard() {
   const [drafts, setDrafts] = useState({});
   const [savedFinance, setSavedFinance] = useState(DEFAULT_FINANCE);
   const [financeDraft, setFinanceDraft] = useState(DEFAULT_FINANCE);
+
+  const [showAddPipelineRow, setShowAddPipelineRow] = useState(false);
+  const [newPipelineLead, setNewPipelineLead] = useState(EMPTY_PIPELINE_ROW);
+  const [showAddFinanceRow, setShowAddFinanceRow] = useState(false);
+  const [newFinanceClient, setNewFinanceClient] = useState(EMPTY_FINANCE_ROW);
+  const [addingRow, setAddingRow] = useState(false);
 
   const [savingAll, setSavingAll] = useState(false);
   const [saveBanner, setSaveBanner] = useState("");
@@ -215,6 +251,8 @@ export default function AdminDashboard() {
     setAuthenticated(false);
     setLeads([]);
     setDrafts({});
+    setShowAddPipelineRow(false);
+    setShowAddFinanceRow(false);
     setSaveBanner("");
     setConfirmDeleteId(null);
   }
@@ -311,8 +349,7 @@ export default function AdminDashboard() {
     financeDraft.yearlyNetGoalText !== savedFinance.yearlyNetGoalText;
 
   const dirtyLeads = leads.filter(isRowDirty);
-  const totalDirtyCount =
-    dirtyLeads.length + (isFinanceSettingsDirty ? 1 : 0);
+  const totalDirtyCount = dirtyLeads.length + (isFinanceSettingsDirty ? 1 : 0);
 
   function buildPayloadForLead(lead, d) {
     const parsedMonthly = numOrZero(d.monthlyText);
@@ -342,6 +379,129 @@ export default function AdminDashboard() {
     }
 
     return { payload, parsedMonthly, isWon };
+  }
+
+  async function handleCreatePipelineRow() {
+    if (!newPipelineLead.name.trim() || !newPipelineLead.phone.trim()) {
+      alert("Name and Phone are required to add a new lead.");
+      return;
+    }
+
+    setAddingRow(true);
+    setSaveBanner("");
+    try {
+      const createRes = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newPipelineLead.name.trim(),
+          phone: newPipelineLead.phone.trim(),
+          email: newPipelineLead.email.trim(),
+          propertyType:
+            newPipelineLead.propertyType.trim() || "Commercial Office",
+          city: newPipelineLead.city.trim() || "Bat Yam",
+          message: newPipelineLead.message.trim(),
+          source: newPipelineLead.source.trim() || "manual-admin",
+        }),
+      });
+      if (!createRes.ok) {
+        throw new Error("Failed to create new lead.");
+      }
+      const created = await createRes.json();
+
+      const monthlyNum = numOrZero(newPipelineLead.monthly_value);
+      if (
+        newPipelineLead.status !== "New" ||
+        newPipelineLead.condition !== "Call Now — First Outreach" ||
+        monthlyNum > 0
+      ) {
+        const patchRes = await fetch(`${apiUrl}/${created.lead_id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Key": adminKey,
+          },
+          body: JSON.stringify({
+            status: newPipelineLead.status,
+            condition: newPipelineLead.condition,
+            monthly_value: monthlyNum,
+          }),
+        });
+        if (!patchRes.ok) {
+          throw new Error("Lead created, but failed to update status/monthly.");
+        }
+      }
+
+      setShowAddPipelineRow(false);
+      setNewPipelineLead(EMPTY_PIPELINE_ROW);
+      await fetchDashboardData(adminKey);
+      setSaveBanner("New lead row added.");
+    } catch (err) {
+      alert(err.message || "Could not add lead row.");
+    } finally {
+      setAddingRow(false);
+    }
+  }
+
+  async function handleCreateFinanceRow() {
+    if (!newFinanceClient.name.trim()) {
+      alert("Client Name is required.");
+      return;
+    }
+
+    setAddingRow(true);
+    setSaveBanner("");
+    try {
+      const createRes = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newFinanceClient.name.trim(),
+          phone: newFinanceClient.phone.trim() || "050-000-0000",
+          email: "",
+          propertyType:
+            newFinanceClient.propertyType.trim() || "Commercial Office",
+          city: newFinanceClient.city.trim() || "Bat Yam",
+          message: "",
+          source: newFinanceClient.source.trim() || "manual-admin",
+        }),
+      });
+      if (!createRes.ok) {
+        throw new Error("Failed to create client row.");
+      }
+      const created = await createRes.json();
+
+      const patchRes = await fetch(`${apiUrl}/${created.lead_id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Key": adminKey,
+        },
+        body: JSON.stringify({
+          status: "Won",
+          condition: "Contract Signed — Start Date Set",
+          source: newFinanceClient.source.trim() || "manual-admin",
+          initial_expense: numOrZero(newFinanceClient.initial_expense),
+          monthly_expense_min: numOrZero(newFinanceClient.monthly_expense_min),
+          monthly_expense_max: numOrZero(newFinanceClient.monthly_expense_max),
+          deduction: numOrZero(newFinanceClient.deduction),
+          expense_reason: newFinanceClient.expense_reason.trim(),
+          monthly_value: numOrZero(newFinanceClient.monthly_value),
+        }),
+      });
+      if (!patchRes.ok) {
+        throw new Error("Client created, but failed to save finance details.");
+      }
+
+      setShowAddFinanceRow(false);
+      setNewFinanceClient(EMPTY_FINANCE_ROW);
+      await fetchDashboardData(adminKey);
+      setSaveBanner("New Won client added to Finance table.");
+    } catch (err) {
+      alert(err.message || "Could not add finance row.");
+    } finally {
+      setAddingRow(false);
+    }
   }
 
   async function handleSaveAll() {
@@ -559,11 +719,9 @@ export default function AdminDashboard() {
     },
   ];
 
-  // Finance Tab Calculations (based on Won clients)
   const wonLeads = leads.filter((l) => effectiveStatus(l) === "Won");
   const monthlyNetGoal = numOrZero(financeDraft.monthlyNetGoalText);
   const fixedMonthlyExpense = numOrZero(financeDraft.fixedMonthlyExpenseText);
-  const yearlyNetGoal = numOrZero(financeDraft.yearlyNetGoalText);
 
   const wonRowsComputed = wonLeads.map((lead) => {
     const d = getLeadDraft(lead);
@@ -648,7 +806,7 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f4f4f4] py-10">
+    <div dir="ltr" className="min-h-screen bg-[#f4f4f4] py-10">
       <div className="mx-auto w-full max-w-[1540px] px-5 sm:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#ddd] pb-6">
           <div>
@@ -707,7 +865,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Workspace Tab Switcher */}
         <div className="mb-8 flex flex-wrap items-center gap-2 border-b border-[#ddd] pb-4">
           <button
             type="button"
@@ -777,6 +934,16 @@ export default function AdminDashboard() {
               ))}
             </div>
 
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAddPipelineRow((v) => !v)}
+                className="cursor-pointer bg-[#222] px-4 py-2 text-[12px] font-semibold uppercase tracking-wider text-white hover:bg-black"
+              >
+                {showAddPipelineRow ? "Close New Row" : "+ Add Lead Row"}
+              </button>
+            </div>
+
             <div className="overflow-x-auto border border-[#e5e5e5] bg-white">
               <table className="w-full min-w-[1440px] border-collapse text-left text-[14px]">
                 <thead>
@@ -793,11 +960,183 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eee]">
+                  {showAddPipelineRow && (
+                    <tr className="border-b-2 border-[#222] bg-[#f9fafb] align-top">
+                      <td className="p-4 text-[12px] font-medium text-[#666]">
+                        Auto (Today)
+                      </td>
+                      <td className="space-y-1.5 p-4">
+                        <input
+                          type="text"
+                          placeholder="Client Name *"
+                          value={newPipelineLead.name}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              name: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Phone *"
+                          value={newPipelineLead.phone}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              phone: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                        <input
+                          type="email"
+                          placeholder="Email (optional)"
+                          value={newPipelineLead.email}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              email: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="space-y-1.5 p-4">
+                        <input
+                          type="text"
+                          placeholder="Property Type"
+                          value={newPipelineLead.propertyType}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              propertyType: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="City"
+                          value={newPipelineLead.city}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              city: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="text"
+                          placeholder="Source"
+                          value={newPipelineLead.source}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              source: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <textarea
+                          rows={2}
+                          placeholder="Details & Notes..."
+                          value={newPipelineLead.message}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              message: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <select
+                          value={newPipelineLead.status}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              status: e.target.value,
+                              condition: getDefaultCondition(e.target.value),
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-2 text-[13px] outline-none focus:border-[#222]"
+                        >
+                          {STATUS_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="p-4">
+                        <select
+                          value={newPipelineLead.condition}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              condition: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-2 text-[13px] outline-none focus:border-[#222]"
+                        >
+                          {CONDITION_OPTIONS.map((cond) => (
+                            <option key={cond} value={cond}>
+                              {cond}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="number"
+                          min="0"
+                          step="50"
+                          placeholder="0"
+                          value={newPipelineLead.monthly_value}
+                          onChange={(e) =>
+                            setNewPipelineLead((p) => ({
+                              ...p,
+                              monthly_value: e.target.value,
+                            }))
+                          }
+                          className="w-28 border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCreatePipelineRow}
+                            disabled={addingRow}
+                            className="cursor-pointer bg-[#222] px-3 py-1.5 text-[12px] font-medium uppercase text-white hover:bg-black disabled:opacity-50"
+                          >
+                            {addingRow ? "Adding..." : "Add"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowAddPipelineRow(false)}
+                            className="cursor-pointer border border-[#999] bg-white px-3 py-1.5 text-[12px] font-medium uppercase text-[#555] hover:bg-[#eee]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+
                   {leads.length === 0 ? (
                     <tr>
                       <td colSpan="9" className="p-10 text-center text-[#666]">
-                        No leads yet. Submit a test inquiry on the main page to
-                        see it appear here.
+                        No leads yet. Submit a test inquiry on the main page or
+                        click + Add Lead Row above.
                       </td>
                     </tr>
                   ) : (
@@ -977,7 +1316,6 @@ export default function AdminDashboard() {
           </>
         ) : (
           <>
-            {/* 6 Finance Widgets */}
             <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               {financeWidgets.map((w) => (
                 <div
@@ -1029,7 +1367,16 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            {/* 9-Column Finance Table */}
+            <div className="mb-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAddFinanceRow((v) => !v)}
+                className="cursor-pointer bg-[#222] px-4 py-2 text-[12px] font-semibold uppercase tracking-wider text-white hover:bg-black"
+              >
+                {showAddFinanceRow ? "Close New Row" : "+ Add Client Row"}
+              </button>
+            </div>
+
             <div className="overflow-x-auto border border-[#e5e5e5] bg-white">
               <table className="w-full min-w-[1520px] border-collapse text-left text-[14px]">
                 <thead>
@@ -1050,12 +1397,185 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eee]">
+                  {showAddFinanceRow && (
+                    <tr className="border-b-2 border-[#222] bg-[#f9fafb] align-top">
+                      <td className="p-4">
+                        <input
+                          type="text"
+                          placeholder="Client Name *"
+                          value={newFinanceClient.name}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              name: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="space-y-1.5 p-4">
+                        <input
+                          type="text"
+                          placeholder="City"
+                          value={newFinanceClient.city}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              city: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Property Type"
+                          value={newFinanceClient.propertyType}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              propertyType: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[12px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="text"
+                          placeholder="Source"
+                          value={newFinanceClient.source}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              source: e.target.value,
+                            }))
+                          }
+                          className="w-full border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="number"
+                          min="0"
+                          step="50"
+                          placeholder="0"
+                          value={newFinanceClient.initial_expense}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              initial_expense: e.target.value,
+                            }))
+                          }
+                          className="w-28 border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            step="50"
+                            placeholder="Min"
+                            value={newFinanceClient.monthly_expense_min}
+                            onChange={(e) =>
+                              setNewFinanceClient((p) => ({
+                                ...p,
+                                monthly_expense_min: e.target.value,
+                              }))
+                            }
+                            className="w-20 border border-[#ccc] bg-white px-2 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                          />
+                          <span className="text-[#777]">–</span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="50"
+                            placeholder="Max"
+                            value={newFinanceClient.monthly_expense_max}
+                            onChange={(e) =>
+                              setNewFinanceClient((p) => ({
+                                ...p,
+                                monthly_expense_max: e.target.value,
+                              }))
+                            }
+                            className="w-20 border border-[#ccc] bg-white px-2 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                          />
+                        </div>
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="number"
+                          min="0"
+                          step="50"
+                          placeholder="0"
+                          value={newFinanceClient.deduction}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              deduction: e.target.value,
+                            }))
+                          }
+                          className="w-28 border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="text"
+                          placeholder="e.g., supplies, fuel, labor..."
+                          value={newFinanceClient.expense_reason}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              expense_reason: e.target.value,
+                            }))
+                          }
+                          className="w-full min-w-[200px] border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <input
+                          type="number"
+                          min="0"
+                          step="50"
+                          placeholder="Gross ₪"
+                          value={newFinanceClient.monthly_value}
+                          onChange={(e) =>
+                            setNewFinanceClient((p) => ({
+                              ...p,
+                              monthly_value: e.target.value,
+                            }))
+                          }
+                          className="w-28 border border-[#ccc] bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#222]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={handleCreateFinanceRow}
+                            disabled={addingRow}
+                            className="cursor-pointer bg-[#222] px-3 py-1.5 text-[12px] font-medium uppercase text-white hover:bg-black disabled:opacity-50"
+                          >
+                            {addingRow ? "Adding..." : "Add"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowAddFinanceRow(false)}
+                            className="cursor-pointer border border-[#999] bg-white px-3 py-1.5 text-[12px] font-medium uppercase text-[#555] hover:bg-[#eee]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+
                   {wonRowsComputed.length === 0 ? (
                     <tr>
                       <td colSpan="9" className="p-10 text-center text-[#666]">
                         No &ldquo;Won&rdquo; clients yet. Set a lead&apos;s
                         Status to &ldquo;Won&rdquo; in the Operations &amp; Ads
-                        Pipeline tab and click Save Changes to see it here.
+                        Pipeline tab, or click + Add Client Row above.
                       </td>
                     </tr>
                   ) : (
