@@ -9,10 +9,7 @@ const HERO_CONTENT = {
     prefix: "אנחנו דואגים ל",
     words: [
       "ניקיון משרדים",
-      "ניקיון בנייני מגורים",
-      "ניקיון בוטיקים",
-      "ניקיון מכוני יופי",
-      "ניקיון בתי קפה קטנים",
+      "ניקיון בנייני מגורים"
     ],
     scrollAria: "גלול לאודות",
   },
@@ -23,9 +20,6 @@ const HERO_CONTENT = {
     words: [
       "Office Cleaning",
       "Residential Building Cleaning",
-      "Boutique Cleaning",
-      "Beauty Salon Cleaning",
-      "Small Café Cleaning",
     ],
     scrollAria: "Scroll to about",
   },

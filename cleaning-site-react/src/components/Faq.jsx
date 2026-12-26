@@ -20,7 +20,7 @@ const FAQ_CONTENT = {
       {
         question: "באילו ערים במרכז הארץ אתם פועלים?",
         answer:
-          "אנחנו נותנים שירות בבת ים, ראשון לציון, רחובות, חולון, יבנה, נס ציונה, תל אביב ורמת גן.",
+          "אנחנו נותנים שירות בבת ים, ראשון לציון, חולון, יבנה, נס ציונה, תל אביב ורמת גן.",
       },
       {
         question: "האם צריך לספק חומרי ניקוי או ציוד?",
@@ -62,7 +62,7 @@ const FAQ_CONTENT = {
       {
         question: "Which cities in Central Israel do you cover?",
         answer:
-          "We serve Bat Yam, Rishon LeZion, Rehovot, Holon, Yavne, Nes Tziona, Tel Aviv, and Ramat Gan.",
+          "We serve Bat Yam, Rishon LeZion, Holon, Yavne, Nes Tziona, Tel Aviv, and Ramat Gan.",
       },
       {
         question: "Do we need to provide cleaning supplies or equipment?",

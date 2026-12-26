@@ -7,7 +7,7 @@ const FOOTER_CONTENT = {
       { title: "MK Clean", text: "ניקיון מקצועי לבניינים ומשרדים." },
       { title: "טלפון", text: "050-000-0000" },
       { title: "אימייל", text: "info@mkclean.co.il" },
-      { title: "אזור שירות", text: "בת ים, ראשון לציון, רחובות והמרכז." },
+      { title: "אזור שירות", text: "בת ים, ראשון לציון, חולון והמרכז." },
     ],
   },
   en: {
@@ -15,7 +15,7 @@ const FOOTER_CONTENT = {
       { title: "MK Clean", text: "Professional building & office cleaning." },
       { title: "Phone No.", text: "+972-50-000-0000" },
       { title: "Email", text: "info@mkclean.co.il" },
-      { title: "Service Area", text: "Bat Yam, Rishon LeZion, Rehovot & Central IL." },
+      { title: "Service Area", text: "Bat Yam, Rishon LeZion, Holon & Central IL." },
     ],
   },
 };
