@@ -1,13 +1,13 @@
 import { useLanguage } from "../context/LanguageContext";
 import { container, mainBtn } from "./styles";
 
-const socials = [
-  { icon: "fa-facebook", label: "Facebook" },
-  { icon: "fa-twitter", label: "Twitter" },
-  { icon: "fa-dribbble", label: "Dribbble" },
-  { icon: "fa-google-plus", label: "Google Plus" },
-  { icon: "fa-pinterest", label: "Pinterest" },
-];
+// const socials = [
+//   { icon: "fa-facebook", label: "Facebook" },
+//   { icon: "fa-twitter", label: "Twitter" },
+//   { icon: "fa-dribbble", label: "Dribbble" },
+//   { icon: "fa-google-plus", label: "Google Plus" },
+//   { icon: "fa-pinterest", label: "Pinterest" },
+// ];
 
 const ABOUT_CONTENT = {
   he: {
@@ -18,7 +18,7 @@ const ABOUT_CONTENT = {
     p1Brand: "MK Clean",
     p1End:
       " עם סטנדרט אחד פשוט: להגיע בזמן, לטפל בכל נכס באכפתיות ולהשאיר כל חלל משותף ומסחרי מבריק.",
-    p2: "בין אם אתם מנהלים בניין מגורים (ועד בית), משרד חברה או עסק מקומי כמו בוטיק, מכון יופי או בית קפה קטן בבת ים, ראשון לציון, רחובות, חולון, יבנה ונס ציונה — הצוות שלנו מגיע מצויד במלואו ומוכן לעבוד בהתאם לשעות הפעילות שלכם.",
+    p2: "בין אם אתם מנהלים בניין מגורים (ועד בית), משרד חברה או עסק מקומי כמו בוטיק, מכון יופי או בית קפה קטן בבת ים, ראשון לציון, חולון, יבנה ונס ציונה — הצוות שלנו מגיע מצויד במלואו ומוכן לעבוד בהתאם לשעות הפעילות שלכם.",
     bullets: [
       {
         title: "צוות אמין ומבוטח:",
@@ -114,7 +114,7 @@ export default function About() {
                 </li>
               ))}
             </ul>
-            <div className="mt-[30px]">
+            {/* <div className="mt-[30px]">
               {socials.map((social) => (
                 <a
                   key={social.icon}
@@ -127,7 +127,7 @@ export default function About() {
                   <i className={`fa ${social.icon}`} aria-hidden="true" />
                 </a>
               ))}
-            </div>
+            </div> */}
             <span className="mt-10 inline-block">
               <a className={mainBtn} href="#contact" onClick={scrollToContact}>
                 {content.cta}
